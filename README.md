@@ -1,79 +1,69 @@
 # Streaming Auto Pause/Resume
 
-Switch tabs or apps while watching **Netflix** or **Prime Video** in Chrome.
-Your video pauses until you come back. **If you paused it yourself, it stays paused.**
+[![Available in the Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-e50914?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/streaming-auto-pauseresum/nafnjeielmlkeinkmbfppfecpfebgcbl)
 
-[![Install from the Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-e50914?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/streaming-auto-pauseresum/nafnjeielmlkeinkmbfppfecpfebgcbl)
+A single Chrome extension that pauses **Netflix** and **Prime Video** when you
+switch away (other app, macOS desktop/Space, tab, or screen lock) and resumes
+when you come back. It only resumes a video **it** paused, so it won't override a
+pause you made on purpose.
 
-## Try it
+## Install
 
-1. [Add the extension to Chrome](https://chromewebstore.google.com/detail/streaming-auto-pauseresum/nafnjeielmlkeinkmbfppfecpfebgcbl). Reload any streaming tabs you already had open.
-2. Play a title, switch to another tab for a few seconds, then come back. Playback should pick up where you left off.
-3. Pause the video yourself and switch tabs again. This time, press **Play** when you're ready.
+**[Add it from the Chrome Web Store →](https://chromewebstore.google.com/detail/streaming-auto-pauseresum/nafnjeielmlkeinkmbfppfecpfebgcbl)**
 
-## Choose what happens when you return
+Then open Netflix or Prime Video and play something. Switch apps/desktops — it
+pauses; come back — it resumes.
 
-Open **Streaming Auto Pause/Resume** from Chrome's Extensions menu (the puzzle
-piece). Pin it for quick access. Both switches start on, and changes apply immediately.
+## Install (load unpacked, for development)
 
-| Enabled | Auto-resume when I return | When you switch away | When you return |
-| --- | --- | --- | --- |
-| On | On | Video pauses | Playback resumes if the extension paused it |
-| On | Off | Video pauses | You press Play |
-| Off | Either | No action | No action |
+1. Open Chrome → go to `chrome://extensions`.
+2. Turn on **Developer mode** (top-right toggle).
+3. Click **Load unpacked**.
+4. Select this folder.
+5. Open Netflix or Prime Video and play something. Switch apps/desktops — it
+   pauses; come back — it resumes.
 
-<img src="store-assets/screenshot-1-hero-1280x800.png" width="560" alt="Chrome Web Store artwork showing the extension popup with the Enabled and Auto-resume when I return switches">
+## Settings
 
-## Site access and privacy
+Click the extension icon (puzzle-piece menu → pin it) for two toggles:
 
-The extension runs on `netflix.com`, `primevideo.com`, and `amazon.com/gp/video/*`,
-including their subdomains. Playback controls run locally. The extension makes
-no network requests and keeps no watch history. Chrome stores the two switches
-in `chrome.storage.sync` and can sync them across devices. [Privacy policy](PRIVACY.md)
+- **Enabled** — master on/off.
+- **Auto-resume when I return** — turn off if you want it to pause only.
 
-## How it detects a switch
+After changing settings, reload the video tab.
 
-[The playback script](content.js) listens for tab visibility changes and window
-focus changes. That lets it handle app switches and macOS Space swipes even
-when the video tab is still visible. Screen locking also works when Chrome
-reports a hidden tab or a loss of focus. If a Space swipe goes undetected,
-try minimizing the window with **⌘M**.
+## Where it runs
 
-On pages with several HTML5 `<video>` elements, the script prefers the first
-one already playing and otherwise picks the largest by display area.
+- Netflix — `netflix.com`
+- Prime Video — `primevideo.com` and `amazon.com/gp/video/*`
 
-## Load from source
-
-```sh
-git clone https://github.com/apoorvdarshan/streaming-autopause.git
-```
-
-Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**,
-and select the cloned folder containing [manifest.json](manifest.json).
-No build step is required. Reload the video tab and try the steps above.
-
-<details>
-<summary>Add a regional Amazon domain to your local copy</summary>
-
-If you watch through `amazon.in` or `amazon.co.uk`, check the path in your
-address bar. For an `amazon.in/gp/video/` page, add this pattern to both
-`host_permissions` and `content_scripts[0].matches` in [manifest.json](manifest.json):
+If you watch Prime Video on a regional Amazon domain (e.g. `amazon.in`,
+`amazon.co.uk`), add it to both `host_permissions` and
+`content_scripts.matches` in `manifest.json`, e.g.:
 
 ```json
 "*://*.amazon.in/gp/video/*"
 ```
 
-Reload the unpacked extension at `chrome://extensions`, then refresh the video
-tab. You can use the same approach to try other sites with HTML5 players.
-Check both automatic and manual pauses, since players handle playback differently.
+Adding more services (Disney+, YouTube, etc.) is just two more match patterns —
+the pause/resume logic is generic and works on any HTML5 `<video>`.
 
-</details>
+## Notes
 
-The [extension icons](icons/) are 16, 32, 48, and 128 px versions of the same logo.
+- The macOS *Space swipe* is caught via the window `blur` event, which is more
+  reliable than the page-visibility signal most extensions rely on. If a swipe
+  ever doesn't pause, `Cmd + M` (minimize) always works.
+- It picks the currently-playing (or largest) `<video>`, to avoid grabbing tiny
+  autoplay preview clips on browse pages.
+- Icons live in `icons/` (16–128px), generated from a single logo image.
 
-## License and support
+## License
 
-[MIT license](LICENSE) · [Report an issue](https://github.com/apoorvdarshan/streaming-autopause/issues)
+[MIT](LICENSE)
 
-Support development on [GitHub Sponsors](https://github.com/sponsors/apoorvdarshan)
-or [Ko-fi](https://ko-fi.com/apoorvdarshan).
+## Sponsor
+
+If this is useful to you, you can support development:
+
+- GitHub Sponsors: https://github.com/sponsors/apoorvdarshan
+- Ko-fi: https://ko-fi.com/apoorvdarshan
